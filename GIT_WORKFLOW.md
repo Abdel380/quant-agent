@@ -1,66 +1,56 @@
-# Git workflow
+# Git and contribution workflow
 
-## Permanent branches and merge policy
+## Branches and reviews
 
-- `main` contains stable deliveries.
-- `develop` is the integration branch and default working branch.
-- After initialization, both branches accept changes only through pull requests. No direct or force pushes.
-- Ordinary branches start from current `develop` and target `develop`. Use Squash and Merge and delete the temporary branch afterwards.
-- Promotions from `develop` to `main` use a merge commit, never squash or rebase merging. This preserves shared ancestry across releases. Do not delete `develop`.
-- Hotfix branches start from `main`. After the hotfix reaches `main`, merge `main` back into `develop` through a PR using a merge commit so both branches share the fix.
+- `develop` is the default development and integration branch; `main` contains stable releases.
+- No direct push to either permanent branch. Never force push or rewrite published history.
+- Start ordinary work from up-to-date `develop`. Prefix branches with `feature/`, `fix/`, `refactor/`, `experiment/`, `docs/`, `test/`, or `chore/` and use lowercase kebab-case, optionally with an issue number.
+- Every change requires a PR, green `build-and-test`, and resolved conversations. **Reviews are optional for develop; main requires two independent approvals under the team policy.** New commits require renewed approval where reviews are mandatory. GitHub does not allow authors to approve their own PRs; develop PRs can be merged without an approval.
+- GitHub currently enforces zero approvals for develop and one for main. The two-approval main policy must be followed by reviewers until an administrator explicitly updates main enforcement.
 
-## Names and commits
+## Merge policy
 
-Allowed temporary prefixes: `feature/`, `fix/`, `refactor/`, `experiment/`, `docs/`, `test/`, `chore/`, `hotfix/`. Use lowercase kebab-case and an issue number when available, for example `feature/42-agent-configuration`. One focused concern per branch.
+| Change | Base | Merge method |
+| --- | --- | --- |
+| Ordinary temporary branch | `develop` | Squash and Merge |
+| Promotion from `develop` | `main` | Create a merge commit |
+| `hotfix/*` created from `main` | `main` | Squash and Merge |
+| Synchronization from `main` | `develop` | Create a merge commit |
 
-Commit messages and squash PR titles follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `type(scope): imperative description`. Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `revert`. Scope is optional. Branch prefix `feature/` maps to commit type `feat`. Use `!` and a `BREAKING CHANGE:` footer for incompatible changes. Write English messages; do not include credentials or private data in messages or diffs.
+Reintegrate every hotfix into develop before the next promotion. If synchronization conflicts, branch from develop using `hotfix/<issue>-reintegrate`, merge main into it, resolve conflicts, and merge its PR to develop with a **merge commit**. Do not squash or cherry-pick synchronization: preserve shared ancestry. Delete temporary branches after merging; keep main and develop.
 
-Examples: `feat(agents): add configuration validation`, `test(host): cover startup failure`, `chore(deps): update test SDK`.
-
-## Ordinary contribution
+## Daily commands
 
 ```sh
 git switch develop
 git pull --ff-only origin develop
-git switch -c feature/42-agent-configuration
-# Implement a focused change and run validation.
+git switch -c feature/42-short-description
+# Make the change and run the README validation commands.
 git add <specific-files>
 git diff --cached
-git commit -m "feat(agents): add configuration validation"
-git push -u origin feature/42-agent-configuration
-# Open a PR with base develop; request another team member's review.
-# Squash and Merge after approval and successful CI.
-git switch develop
-git pull --ff-only origin develop
-git branch -d feature/42-agent-configuration
+git commit -m "feat(engine): describe the change"
+git push -u origin feature/42-short-description
+# Open a PR targeting develop; obtain review and green CI, then squash merge.
 ```
 
-Git may refuse `branch -d` after a squash because original commits are not ancestors of develop. Verify the merged PR and the retained changes before using `git branch -D` on that local temporary branch.
-
-## Review and conflicts
-
-Require at least one approval from another team member, successful `build-and-test`, and resolved review conversations. Authors must not approve their own PRs. Keep PRs small, explain the resulting behavior, provide evidence, and address feedback. Any new commit requires fresh approval. Team responsibilities are not yet assigned; there is no active CODEOWNERS file or code-owner approval policy.
-
-To resolve conflicts without rewriting published history:
+Resolve conflicts without rewriting published commits:
 
 ```sh
 git fetch origin
-git switch feature/42-agent-configuration
 git merge origin/develop
-# Edit conflicts; remove conflict markers and preserve intended behavior.
+# Resolve conflicts, remove markers, and review the result.
 git add <resolved-files>
 git merge --continue
-./scripts/validate.sh
-git push
+# Repeat README validation, then push the temporary branch.
 ```
 
-Use `git merge --abort` to abandon an unresolved merge. Coordinate with affected contributors if intent is unclear. Never solve a shared-branch conflict with force push. Rebase is optional only for unpublished local work; published branches use merges.
+Use `git merge --abort` to abandon an unresolved merge. Discuss unclear intent with the affected contributors. After merging, update develop and delete the temporary branch. Git may refuse `git branch -d` after a squash; verify the merged PR and retained changes before deleting that local branch with `-D`.
 
-## Releases
+## Commits and releases
 
-Open a promotion PR with head `develop` and base `main`, documenting delivered scope and validation. After review and CI, select **Create a merge commit**. Keep squash and rebase merging disabled for this PR. No `release/*` branch is required.
+Use Conventional Commits for commits and squash PR titles: `type(scope): imperative description`. Types include `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, and `revert`; scope is optional. Example: `refactor(repo): simplify repository foundation`. Mark incompatible changes with `!` and a `BREAKING CHANGE:` footer. Write code, comments, commits, issues, and PRs in English.
 
-Tag the resulting stable main commit using [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`, with `v0.x.y` for pre-1.0 iterations. Major versions indicate breaking changes, minor versions backward-compatible additions, and patch versions fixes. Never move a published tag. Do not tag an unvalidated foundation as a release automatically.
+Promote through a reviewed develop-to-main PR with two approvals and successful CI. Use annotated Semantic Versioning tags (`vMAJOR.MINOR.PATCH`, initially `v0.x.y`) on reviewed main commits. Never move a published tag.
 
 ```sh
 git switch main
@@ -69,27 +59,10 @@ git tag -a v0.1.0 -m "Release v0.1.0"
 git push origin v0.1.0
 ```
 
-## Hotfixes
+## Quality and Definition of Done
 
-```sh
-git switch main
-git pull --ff-only origin main
-git switch -c hotfix/57-startup-failure
-# Fix, validate, commit, and push this temporary branch.
-# PR: hotfix/57-startup-failure -> main; require review and CI.
-# Squash the fix, then tag the reviewed stable main commit if releasing.
-# PR: main -> develop; use Create a merge commit, review, and CI.
-```
+Keep changes focused, follow `.editorconfig`, and add dependencies only for current requirements. Validate the class diagram and contracts together before introducing business types or interfaces. Use deterministic, meaningful tests; keep services, training, and heavy benchmarks outside ordinary CI. Commit reviewed dependency locks with dependency changes.
 
-Complete reintegration before the next promotion. If reintegration conflicts, create `hotfix/57-reintegrate` from `develop`, merge `origin/main`, resolve and validate, then PR it to `develop` with a **merge commit**. This exception preserves main ancestry. Do not cherry-pick or squash the reintegration.
+A change is done when acceptance criteria are met, the README validation commands and CI pass, relevant tests and documentation are updated, required independent approvals are present, review conversations are resolved, and the staged diff contains no secrets, private data, large datasets, trained models, or generated outputs. Disclose unavailable checks in the PR. Validate workflow changes with actionlint when available.
 
-## Initial publication
-
-An empty repository starts with one foundation commit shared by `main` and `develop`. Initialization is the only direct-push exception, before protections are enabled. A maintainer can run the following only after approving publication to a new empty remote:
-
-```sh
-git remote add origin <repository-url>
-git push -u origin main develop
-```
-
-Then set the default branch and protections as described in `docs/architecture/github-setup.md`. For an existing codebase, preserve its history and propose foundation changes from `chore/repository-foundation` instead of reinitializing it.
+Use issues and PRs; GitHub Projects is not used. No module ownership or CODEOWNERS policy is assigned. Adding a license requires team agreement.
