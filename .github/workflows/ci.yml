@@ -32,14 +32,14 @@ jobs:
         with:
           global-json-file: global.json
           cache: true
-          cache-dependency-path: '**/packages.lock.json'
+          cache-dependency-path: |
+            src/TradingEngine/packages.lock.json
+            tests/TradingEngine.Tests/packages.lock.json
       - name: Restore locked dependencies
         run: dotnet restore Serengeti.slnx --locked-mode
       - name: Verify formatting
         run: dotnet format Serengeti.slnx --verify-no-changes --no-restore
       - name: Build Release
         run: dotnet build Serengeti.slnx --configuration Release --no-restore
-      - name: Run unit tests
-        run: dotnet test --project tests/UnitTests/UnitTests.csproj --configuration Release --no-build --no-restore
-      - name: Run fast integration tests
-        run: dotnet test --project tests/IntegrationTests/IntegrationTests.csproj --configuration Release --no-build --no-restore
+      - name: Run tests
+        run: dotnet test --project tests/TradingEngine.Tests/TradingEngine.Tests.csproj --configuration Release --no-build --no-restore

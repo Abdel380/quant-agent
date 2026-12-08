@@ -1,79 +1,48 @@
-# AI Agent in Quantitative Finance – Serengeti
+# Quant Agent
 
-EFREI engineering project maintained by a team of six developers. The goal is modular, configurable autonomous equity trading agents with interchangeable mathematical and AI pricing models.
+An EFREI project built by six engineering students: configurable autonomous quantitative trading agents for the Serengeti marketplace.
 
-**Current state:** repository foundation only. No financial logic, pricing model, strategy, domain contract, or real Serengeti integration is implemented. Running the host prints a status message and exits.
+**Today:** a minimal .NET executable and one xUnit smoke test. The executable prints a readiness message and exits with code 0. No trading logic, external integration, API, dashboard, or deployment is implemented.
 
-## Architecture
+## Structure
 
-A modular monorepo combines a C#/.NET 10 LTS runtime with a separate Python research workspace. Production projects currently have no project or external package dependencies. The two test projects reference only the host. Module contracts and future dependency direction require team review before implementation.
-
-| Location | Responsibility |
+| Path | Purpose |
 | --- | --- |
-| `src/QuantTrading.Domain` | Domain concepts and invariants |
-| `src/QuantTrading.Abstractions` | Approved extension points |
-| `src/QuantTrading.Pricing` | Interchangeable pricing implementations |
-| `src/QuantTrading.MarketData` | Market data access and normalization |
-| `src/QuantTrading.Strategies` | Trading strategies |
-| `src/QuantTrading.Risk` | Risk controls |
-| `src/QuantTrading.Portfolio` | Portfolio state and accounting |
-| `src/QuantTrading.Execution` | Order execution orchestration |
-| `src/QuantTrading.Agents` | Agent composition and coordination |
-| `src/QuantTrading.Backtesting` | Historical simulation |
-| `src/QuantTrading.Connectors.Serengeti` | Future external adapter |
-| `src/QuantTrading.Host` | Executable and future composition root |
-| `tests` | Unit, integration, future end-to-end and performance checks |
-| `research` | Python notebooks, training, evaluation, experiments |
-| `configs` | Non-sensitive agent, model, environment configuration |
-| `data` | Small sample fixtures and reviewed schemas |
-| `docs` | Architecture, decisions, future API documentation |
-| `scripts`, `artifacts` | Developer commands and ignored generated outputs |
+| `src/TradingEngine/` | Current C# executable |
+| `tests/TradingEngine.Tests/` | Current automated tests |
+| `src/Api/` | Reserved for the future management API |
+| `python/` | Reserved for data pipelines, financial research, and AI training |
+| `frontend/` | Reserved for the monitoring dashboard |
+| `data/` | Local datasets, ignored except for `.gitkeep` |
+| `configs/` | Reserved for non-sensitive configuration |
+| `infra/` | Reserved for future deployment infrastructure |
+| `docs/` | Consolidated architecture decisions |
 
-## Prerequisites and installation
+Empty directories contain only `.gitkeep`. Add code and tooling when actual work requires them.
 
-Install Git and the exact stable .NET SDK **10.0.404** from the [official .NET 10 download page](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). `global.json` disables SDK roll-forward to keep local development and CI aligned. Windows, macOS, and Linux are supported; no Docker, database, broker account, or secret is required.
+## Technology direction
 
-Python is not required for the foundation. Its supported version and dependency tooling will be selected when real research code is introduced.
+C#/.NET 10 handles performance-sensitive trading, pricing, risk, and portfolio work. Python supports offline pipelines, research, and training. React/TypeScript and ASP.NET Core are future dashboard and management API choices. AWS ECS Fargate and EventBridge are future deployment and scheduling directions; Bedrock AgentCore remains an optional intelligence component. None of those future components is scaffolded. See [architecture decisions](docs/architecture.md).
+
+## Build and test
+
+Install Git and a stable .NET SDK patch at or above **10.0.404 within the 10.0.4xx feature band**. `global.json` uses `latestPatch`, rejects prereleases, and is shared with CI. Python, Node.js, AWS credentials, and a Serengeti account are not required.
 
 ```sh
-git clone <repository-url> serengeti
-cd serengeti
+git clone https://github.com/Abdel380/quant-agent.git
+cd quant-agent
 git switch develop
-dotnet --version
 dotnet restore Serengeti.slnx --locked-mode
-```
-
-## Build, formatting, and tests
-
-```sh
 dotnet format Serengeti.slnx --verify-no-changes --no-restore
 dotnet build Serengeti.slnx --configuration Release --no-restore
-dotnet test --project tests/UnitTests/UnitTests.csproj --configuration Release --no-build --no-restore
-dotnet test --project tests/IntegrationTests/IntegrationTests.csproj --configuration Release --no-build --no-restore
+dotnet test --project tests/TradingEngine.Tests/TradingEngine.Tests.csproj --configuration Release --no-build --no-restore
+dotnet run --project src/TradingEngine/TradingEngine.csproj --configuration Release --no-build --no-restore
 ```
 
-POSIX shell users can run `./scripts/validate.sh` for the full sequence including restore. To apply formatting intentionally, run `dotnet format Serengeti.slnx --no-restore` and review the diff.
+Expected executable output: `Quant Agent foundation ready. Trading is not implemented.`
 
-## Quick start
+CI runs the same restore, format, build, and test sequence in one Ubuntu `build-and-test` job. Packages are cached; obsolete runs are canceled. No training, benchmarks, deployment, or service-dependent tests run in CI.
 
-```sh
-dotnet run --project src/QuantTrading.Host/QuantTrading.Host.csproj --configuration Release --no-build --no-restore
-```
+Package versions live directly in the project that needs them. Commit both `packages.lock.json` files. After an intentional dependency change, run `dotnet restore Serengeti.slnx --force-evaluate`, review the lock changes, then repeat validation. Dependabot checks existing NuGet and GitHub Actions dependencies weekly. SDK updates are reviewed separately.
 
-Expected output: `Serengeti foundation ready. Trading is not implemented.` Exit code: `0`.
-
-## Dependencies and CI
-
-Tests use xUnit with the .NET 10 Microsoft.Testing.Platform runner selected in `global.json`; no VSTest adapter is needed.
-
-NuGet versions are centralized in `Directory.Packages.props`; every project commits its `packages.lock.json`. After an intentional dependency change, run `dotnet restore Serengeti.slnx --force-evaluate`, review the central versions and lock-file diff, then run the validation sequence. SDK updates must change `global.json` and this prerequisite together.
-
-CI always runs `build-and-test` for PRs targeting `main` or `develop`, and pushes to either branch. It uses one Ubuntu job, cached packages, a single build, and a five-minute timeout. A warm run aims for under two minutes; hosted-runner and package-network latency may vary. Benchmarks and Python workflow files currently expose manual status notices only. No training, large data downloads, heavy benchmark, or external Serengeti test runs automatically.
-
-Weekly Dependabot updates target `develop` for NuGet and GitHub Actions. Python dependency updates will be added when actual dependencies exist. Official action releases are pinned to full commit hashes.
-
-See [Git workflow](GIT_WORKFLOW.md), [contribution rules](CONTRIBUTING.md), and [architecture decisions](docs/adr/README.md). Repository administration steps are in [GitHub setup](docs/architecture/github-setup.md).
-
-## Data and licensing
-
-Never commit credentials, private market data, bulk datasets, or trained models. See `data/README.md` and `research/README.md`. No open-source license has been selected; team validation is required before adding one or authorizing external reuse.
+Read [GIT_WORKFLOW.md](GIT_WORKFLOW.md) before contributing. Never commit secrets, private data, large datasets, trained models, or build outputs. No open-source license or module ownership has been agreed.

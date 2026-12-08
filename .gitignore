@@ -1,35 +1,34 @@
-# .NET and IDEs
+# .NET and IDE output
 **/bin/
 **/obj/
 **/TestResults/
-*.trx
-*.coverage
-*.coveragexml
+/.nuget/
+/artifacts/
 .vs/
 .idea/
 .vscode/
 *.user
 *.suo
-*.sln.docstates
-/.nuget/
-/BenchmarkDotNet.Artifacts/
+*.trx
+*.coverage*
 
-# Python environments and generated files
+# Python and JavaScript generated files
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 .ipynb_checkpoints/
 .pytest_cache/
-.mypy_cache/
 .ruff_cache/
-.coverage
-htmlcov/
+.mypy_cache/
 *.egg-info/
-/research/build/
-/research/dist/
+node_modules/
+/python/build/
+/python/dist/
+/frontend/dist/
+/frontend/coverage/
 
-# Credentials and local overrides
+# Secrets and machine-specific settings
 .env
 .env.*
 !.env.example
@@ -37,16 +36,13 @@ htmlcov/
 *.key
 *.pfx
 *.p12
-**/secrets.json
-**/appsettings.Local.json
-**/*.local.json
-/configs/environments/local/
+secrets.json
+appsettings.Local.json
+*.local.json
 
-# Bulk datasets, trained models, generated outputs
-/data/*
-!/data/README.md
-!/data/samples/
-!/data/schemas/
+# Datasets and trained models stay outside Git
+/data/**
+!/data/.gitkeep
 *.parquet
 *.arrow
 *.h5
@@ -59,12 +55,6 @@ htmlcov/
 *.onnx
 *.ckpt
 *.safetensors
-/artifacts/*
-!/artifacts/README.md
-/research/**/outputs/
-/research/**/checkpoints/
-/research/**/wandb/
-/research/**/mlruns/
 
 # OS and temporary files
 .DS_Store
