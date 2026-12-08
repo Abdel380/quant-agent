@@ -5,8 +5,8 @@
 - `develop` is the default development and integration branch; `main` contains stable releases.
 - No direct push to either permanent branch. Never force push or rewrite published history.
 - Start ordinary work from up-to-date `develop`. Prefix branches with `feature/`, `fix/`, `refactor/`, `experiment/`, `docs/`, `test/`, or `chore/` and use lowercase kebab-case, optionally with an issue number.
-- Every change requires a PR, green `build-and-test`, resolved conversations, and independent reviews: **one approval for develop, two for main**. New commits require renewed approval; authors cannot approve their own PRs.
-- The currently inspected GitHub ruleset enforces one approval on both branches. The two-approval main policy must be followed by reviewers until an administrator explicitly updates enforcement; this refactor does not change repository settings.
+- Every change requires a PR, green `build-and-test`, and resolved conversations. **Reviews are optional for develop; main requires two independent approvals under the team policy.** New commits require renewed approval where reviews are mandatory. GitHub does not allow authors to approve their own PRs; develop PRs can be merged without an approval.
+- GitHub currently enforces zero approvals for develop and one for main. The two-approval main policy must be followed by reviewers until an administrator explicitly updates main enforcement.
 
 ## Merge policy
 
