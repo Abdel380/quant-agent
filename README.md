@@ -1,6 +1,6 @@
-# AI Agent in Quantitative Finance – Serengeti
+# Quant Agent
 
-EFREI engineering project maintained by a team of six developers. The goal is modular, configurable autonomous equity trading agents with interchangeable mathematical and AI pricing models.
+Quant Agent is an EFREI engineering project within the Serengeti ecosystem, maintained by a team of six developers. The goal is modular, configurable autonomous equity trading agents with interchangeable mathematical and AI pricing models.
 
 **Current state:** repository foundation only. No financial logic, pricing model, strategy, domain contract, or real Serengeti integration is implemented. Running the host prints a status message and exits.
 
@@ -36,8 +36,8 @@ Install Git and the exact stable .NET SDK **10.0.404** from the [official .NET 1
 Python is not required for the foundation. Its supported version and dependency tooling will be selected when real research code is introduced.
 
 ```sh
-git clone <repository-url> serengeti
-cd serengeti
+git clone https://github.com/Abdel380/quant-agent.git
+cd quant-agent
 git switch develop
 dotnet --version
 dotnet restore Serengeti.slnx --locked-mode
