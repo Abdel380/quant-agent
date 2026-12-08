@@ -1,0 +1,25 @@
+name: Technical task
+description: Create a focused technical task.
+title: "chore: "
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and objective
+      description: Technical need, constraints, and relevant architecture decisions.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Implementation boundaries and dependencies.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and validation
+      description: Concrete completion criteria and required checks.
+    validations:
+      required: true

@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QuantTrading.Abstractions/QuantTrading.Abstractions.csproj" />
+    <Project Path="src/QuantTrading.Agents/QuantTrading.Agents.csproj" />
+    <Project Path="src/QuantTrading.Backtesting/QuantTrading.Backtesting.csproj" />
+    <Project Path="src/QuantTrading.Connectors.Serengeti/QuantTrading.Connectors.Serengeti.csproj" />
+    <Project Path="src/QuantTrading.Domain/QuantTrading.Domain.csproj" />
+    <Project Path="src/QuantTrading.Execution/QuantTrading.Execution.csproj" />
+    <Project Path="src/QuantTrading.Host/QuantTrading.Host.csproj" />
+    <Project Path="src/QuantTrading.MarketData/QuantTrading.MarketData.csproj" />
+    <Project Path="src/QuantTrading.Portfolio/QuantTrading.Portfolio.csproj" />
+    <Project Path="src/QuantTrading.Pricing/QuantTrading.Pricing.csproj" />
+    <Project Path="src/QuantTrading.Risk/QuantTrading.Risk.csproj" />
+    <Project Path="src/QuantTrading.Strategies/QuantTrading.Strategies.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IntegrationTests/IntegrationTests.csproj" />
+    <Project Path="tests/UnitTests/UnitTests.csproj" />
+  </Folder>
+</Solution>
