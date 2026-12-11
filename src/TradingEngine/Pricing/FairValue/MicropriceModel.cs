@@ -23,9 +23,10 @@ public sealed class MicropriceModel : IFairValueModel
                 "Invalid market quantities.", nameof(market));
         }
 
+
         decimal totalQuantity =
             (decimal)market.BidQuantity + market.AskQuantity;
-
+        // Weight prices by opposite-side quantities to account for order book imbalance.
         decimal microprice =
             (market.BestAsk * market.BidQuantity +
              market.BestBid * market.AskQuantity)

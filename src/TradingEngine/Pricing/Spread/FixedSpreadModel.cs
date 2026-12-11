@@ -8,6 +8,7 @@ public sealed class FixedSpreadModel : ISpreadModel
 
     public FixedSpreadModel(decimal spreadBps)
     {
+        // A spread of 200% or more would produce a negative bid.
         if (spreadBps <= 0 || spreadBps >= 20000m)
         {
             throw new ArgumentOutOfRangeException(
@@ -30,7 +31,7 @@ public sealed class FixedSpreadModel : ISpreadModel
                 nameof(fairValue),
                 "Fair value must be positive.");
         }
-
+        // Convert basis points into an absolute spread.
         return fairValue * (_spreadBps / 10000m);
     }
 }
